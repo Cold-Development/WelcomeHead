@@ -3,6 +3,7 @@ version: '@version@'
 main: org.padrewin.welcomehead.WelcomeHead
 author: padrewin
 api-version: '1.20'
+folia-supported: true
 description: A plugin that shows a player's head with a welcome message on server join.
 depend: [PlaceholderAPI]
 commands:
@@ -11,10 +12,6 @@ commands:
     aliases: [wh]
     permission: welcomehead.use
     permission-message: You do not have permission to use WelcomeHead.
-  version:
-    description: Displays the plugin version.
-    permission: welcomehead.version
-    permission-message: You do not have permission to view the version.
   help:
     description: Displays the help message.
     permission: welcomehead.help

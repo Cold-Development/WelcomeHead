@@ -54,7 +54,7 @@ public class Utils {
       fw.setFireworkMeta(fwm);
 
       // Amână detonarea artificiului
-      Bukkit.getScheduler().runTaskLater(WelcomeHead.getInstance(), fw::detonate, 20L); // 1 secundă delay
+      WelcomeHead.getInstance().getScheduler().runTaskAtEntityLater(fw, fw::detonate, 20L); // 1 secundă delay
     }
   }
 
@@ -62,10 +62,10 @@ public class Utils {
   public static void commandsActivated(Player player, List<String> path, String errorMsg) {
     try {
       for (String command : path) {
-        Bukkit.getServer().dispatchCommand(
-                Bukkit.getServer().getConsoleSender(),
-                PlaceholderAPI.setPlaceholders(player, command)
-        );
+        String resolved = PlaceholderAPI.setPlaceholders(player, command);
+        // Console commands run on the global region thread on Folia
+        WelcomeHead.getInstance().getScheduler().executeGlobal(() ->
+                Bukkit.getServer().dispatchCommand(Bukkit.getServer().getConsoleSender(), resolved));
       }
     } catch (Exception e) {
       WelcomeHead.getInstance().getLogger().severe(errorMsg);

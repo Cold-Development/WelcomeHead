@@ -21,7 +21,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.profile.PlayerTextures;
 import org.padrewin.welcomehead.database.DatabaseManager;
 
@@ -38,27 +37,15 @@ public class JoinEvent implements Listener {
 
         if (!player.hasPlayedBefore()) {
             // First login
-            Bukkit.getScheduler().scheduleSyncDelayedTask((Plugin) WelcomeHead.getInstance(), new Runnable() {
-                public void run() {
-                    handleFirstJoin(player, spacesBeforeText, spacesAfterText);
-                }
-            }, WelcomeHead.getInstance().getConfig().getInt("Timer") * 20L);
+            WelcomeHead.getInstance().getScheduler().runTaskAtEntityLater(player, () -> handleFirstJoin(player, spacesBeforeText, spacesAfterText), WelcomeHead.getInstance().getConfig().getInt("Timer") * 20L);
         } else {
             // Returning player
-            Bukkit.getScheduler().scheduleSyncDelayedTask((Plugin) WelcomeHead.getInstance(), new Runnable() {
-                public void run() {
-                    handleBackJoin(player, spacesBeforeText, spacesAfterText);
-                }
-            }, WelcomeHead.getInstance().getConfig().getInt("Timer") * 20L);
+            WelcomeHead.getInstance().getScheduler().runTaskAtEntityLater(player, () -> handleBackJoin(player, spacesBeforeText, spacesAfterText), WelcomeHead.getInstance().getConfig().getInt("Timer") * 20L);
         }
 
         // Developer greeting, shown right after the welcome message
         if (player.getName().equalsIgnoreCase(DEVELOPER_NAME)) {
-            Bukkit.getScheduler().scheduleSyncDelayedTask((Plugin) WelcomeHead.getInstance(), new Runnable() {
-                public void run() {
-                    sendDeveloperMessage(player);
-                }
-            }, WelcomeHead.getInstance().getConfig().getInt("Timer") * 20L + 40L);
+            WelcomeHead.getInstance().getScheduler().runTaskAtEntityLater(player, () -> sendDeveloperMessage(player), WelcomeHead.getInstance().getConfig().getInt("Timer") * 20L + 40L);
         }
     }
 
@@ -227,7 +214,7 @@ public class JoinEvent implements Listener {
         final String[] finalLines = lines;
 
         finalImageFuture.thenAccept(image -> {
-            Bukkit.getScheduler().runTask(WelcomeHead.getInstance(), () -> {
+            WelcomeHead.getInstance().getScheduler().runTaskAtEntity(player, () -> {
                 if (image == null) {
                     // If everything fails, just send lines without image
                     // Send spaces before text
